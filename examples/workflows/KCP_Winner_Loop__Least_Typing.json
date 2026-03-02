@@ -1,0 +1,19 @@
+{
+  "name": "KCP Winner Loop — Least Typing",
+  "notes": [
+    "VariantPack(seed_mode=fixed) -> KeyframeSetSave -> KeyframeSetItemSaveBatch",
+    "SetPick + LoadBatch + ItemPick",
+    "ItemPick.item_json -> MarkPicked.item_json",
+    "ItemPick.item_json -> Promote.item_json"
+  ],
+  "nodes": [
+    "KCP_VariantPack",
+    "KCP_KeyframeSetSave",
+    "KCP_KeyframeSetItemSaveBatch",
+    "KCP_KeyframeSetPick",
+    "KCP_KeyframeSetLoadBatch",
+    "KCP_KeyframeSetItemPick",
+    "KCP_KeyframeSetMarkPicked",
+    "KCP_KeyframePromoteToAsset"
+  ]
+}

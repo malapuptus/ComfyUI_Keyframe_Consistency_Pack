@@ -12,6 +12,7 @@ This repository contains the standalone ComfyUI custom node pack **Keyframe Cons
 - Runtime dependencies are limited to Python stdlib and optional Pillow.
 - Use `pathlib` for all paths.
 - New tickets must follow `tickets/TEMPLATE.md` exactly; all sections are required (use `NONE` when not applicable).
+- Process: avoid routine per-ticket edits to `README.md` and `tickets/KCP_TICKETS.md`; append batch notes to `docs/CHANGELOG.md` and land docs updates in docs-only PRs.
 
 ## Verify workflow
 Run:
