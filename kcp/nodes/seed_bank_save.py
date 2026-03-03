@@ -4,6 +4,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
+from kcp.db.paths import normalize_db_path, with_projectinit_db_path_tip
 from kcp.db.repo import connect
 
 
@@ -34,20 +35,10 @@ class KCP_SeedBankSave:
             "required": {
                 "db_path": ("STRING", {"default": "output/kcp/db/kcp.sqlite"}),
                 "seeds": ("INT",),
-                "picked_indexes": ("STRING", {"default": "0", "multiline": False}),
-                "dedupe_mode": (["seed_plus_context", "seed_only"],),
-                "positive_prompt": ("STRING", {"default": "", "multiline": True}),
-                "negative_prompt": ("STRING", {"default": "", "multiline": True}),
-                "checkpoint": ("STRING", {"default": ""}),
-                "sampler": ("STRING", {"default": "euler"}),
-                "scheduler": ("STRING", {"default": "normal"}),
-                "steps": ("INT", {"default": 20, "min": 1}),
-                "cfg": ("FLOAT", {"default": 7.0, "min": 0.0}),
-                "width": ("INT", {"default": 1024, "min": 64}),
-                "height": ("INT", {"default": 1024, "min": 64}),
+                "picked_indexes_0based": ("STRING", {"default": "0", "multiline": False}),
                 "tags_csv": ("STRING", {"default": "", "multiline": False}),
                 "note": ("STRING", {"default": "", "multiline": True}),
-                "context_json": ("STRING", {"default": "{}", "multiline": True}),
+                "dedupe_mode": (["seed_plus_context", "seed_only"],),
             }
         }
 
@@ -57,46 +48,47 @@ class KCP_SeedBankSave:
     FUNCTION = "run"
     CATEGORY = "KCP"
 
-    def run(self, db_path, seeds, picked_indexes, dedupe_mode, positive_prompt, negative_prompt, checkpoint, sampler, scheduler, steps, cfg, width, height, tags_csv, note, context_json):
+    def run(self, db_path, seeds, picked_indexes_0based, tags_csv, note, dedupe_mode):
         def _scalar(v):
             if isinstance(v, list):
                 return v[0] if v else ""
             return v
 
         db_path = _scalar(db_path)
-        picked_indexes = _scalar(picked_indexes)
-        dedupe_mode = _scalar(dedupe_mode)
-        positive_prompt = _scalar(positive_prompt)
-        negative_prompt = _scalar(negative_prompt)
-        checkpoint = _scalar(checkpoint)
-        sampler = _scalar(sampler)
-        scheduler = _scalar(scheduler)
-        steps = _scalar(steps)
-        cfg = _scalar(cfg)
-        width = _scalar(width)
-        height = _scalar(height)
+        picked_indexes_0based = _scalar(picked_indexes_0based)
         tags_csv = _scalar(tags_csv)
         note = _scalar(note)
-        context_json = _scalar(context_json)
+        dedupe_mode = _scalar(dedupe_mode)
 
         seed_values = seeds if isinstance(seeds, list) else [seeds]
         if len(seed_values) == 1 and isinstance(seed_values[0], list):
             seed_values = seed_values[0]
         seed_list = [int(s) for s in (seed_values or [])]
-        indexes = _parse_picked_indexes(str(picked_indexes))
+        indexes = _parse_picked_indexes(str(picked_indexes_0based))
 
+        if len(seed_list) > 0:
+            valid_range = f"0..{len(seed_list) - 1}"
+        else:
+            valid_range = "NONE"
         oob = [i for i in indexes if i < 0 or i >= len(seed_list)]
         if oob:
-            return ([], 0, len(oob), json.dumps({"code": "kcp_seedbank_index_oob", "oob_indexes": oob, "seed_count": len(seed_list)}))
+            return (
+                [],
+                0,
+                len(oob),
+                json.dumps(
+                    {
+                        "code": "kcp_seedbank_index_oob",
+                        "oob_indexes": oob,
+                        "seed_count": len(seed_list),
+                        "valid_indexes": valid_range,
+                        "hint": "picked_indexes_0based expects zero-based indexes (for 5 seeds use 0..4)",
+                    }
+                ),
+            )
 
-        try:
-            context_obj = json.loads(context_json or "{}")
-            if not isinstance(context_obj, dict):
-                context_obj = {"value": context_obj}
-        except Exception:
-            context_obj = {}
-
-        prompt_hash = sha256(f"{positive_prompt}\n---\n{negative_prompt}".encode("utf-8")).hexdigest()
+        context_obj = {"tags_csv": str(tags_csv or ""), "note": str(note or "")}
+        prompt_hash = sha256("".encode("utf-8")).hexdigest()
         base_context_hash = sha256(json.dumps(context_obj, sort_keys=True).encode("utf-8")).hexdigest()
         picked_seeds = [seed_list[i] for i in indexes]
 
@@ -108,15 +100,15 @@ class KCP_SeedBankSave:
                     int(seed),
                     prompt_hash,
                     context_hash,
-                    str(checkpoint or ""),
-                    str(sampler or ""),
-                    str(scheduler or ""),
-                    int(steps),
-                    float(cfg),
-                    int(width),
-                    int(height),
-                    str(positive_prompt or ""),
-                    str(negative_prompt or ""),
+                    "",
+                    "",
+                    "",
+                    20,
+                    7.0,
+                    1024,
+                    1024,
+                    "",
+                    "",
                     str(tags_csv or ""),
                     str(note or ""),
                     json.dumps(context_obj, sort_keys=True),
@@ -125,7 +117,12 @@ class KCP_SeedBankSave:
 
         saved_count = 0
         skipped_count = 0
-        conn = connect(Path(str(db_path).strip()))
+        try:
+            dbp = normalize_db_path(str(db_path))
+        except Exception as e:
+            raise with_projectinit_db_path_tip(str(db_path), e) from e
+
+        conn = connect(Path(dbp))
         try:
             conn.execute("BEGIN")
             for row in rows:
@@ -155,5 +152,6 @@ class KCP_SeedBankSave:
             "saved_count": saved_count,
             "skipped_count": skipped_count,
             "dedupe_mode": dedupe_mode,
+            "valid_indexes": valid_range,
         }
         return (picked_seeds, saved_count, skipped_count, json.dumps(summary))

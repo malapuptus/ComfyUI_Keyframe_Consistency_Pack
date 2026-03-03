@@ -144,7 +144,7 @@ class KCP_SeedFinderReviewGrid:
             pil_tiles = [_image_to_pil_any(img_list[i]) for i in range(count)]
             tile_w, tile_h = pil_tiles[0].size
             rows = int(math.ceil(count / float(cols)))
-            label_h = 18 if bool(show_labels) else 0
+            label_h = 44 if bool(show_labels) else 0
 
             grid_w = (cols * tile_w) + ((cols + 1) * pad)
             grid_h = (rows * (tile_h + label_h)) + ((rows + 1) * pad)
@@ -160,13 +160,25 @@ class KCP_SeedFinderReviewGrid:
                 label = f"[{i}] seed={seed_list[i]}"
                 lines.append(label)
                 if bool(show_labels):
+                    from PIL import ImageFont
+
+                    font = ImageFont.load_default()
+                    bbox = draw.textbbox((0, 0), label, font=font)
+                    lw = max(1, bbox[2] - bbox[0])
+                    lh = max(1, bbox[3] - bbox[1])
+                    scale = 3
+                    label_img = Image.new("RGBA", (lw + 4, lh + 4), (0, 0, 0, 0))
+                    ld = ImageDraw.Draw(label_img)
+                    ld.text((2, 2), label, font=font, fill=(255, 255, 255, 255))
+                    resample_nearest = getattr(getattr(Image, "Resampling", Image), "NEAREST")
+                    label_big = label_img.resize(((lw + 4) * scale, (lh + 4) * scale), resample=resample_nearest)
+
                     tx = x + 2
-                    ty = y + tile_h + 1
-                    tw = max(24, int(len(label) * 7.0))
-                    th = 15
-                    overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 140))
-                    canvas.paste(overlay, (tx - 1, ty - 1), overlay)
-                    draw.text((tx, ty), label, fill=(235, 235, 235))
+                    ty = y + tile_h + 2
+                    tw, th = label_big.size
+                    overlay = Image.new("RGBA", (tw + 6, th + 4), (0, 0, 0, 160))
+                    canvas.paste(overlay, (tx - 2, ty - 1), overlay)
+                    canvas.paste(label_big, (tx, ty), label_big)
             return (pil_to_comfy_image(canvas), "\n".join(lines), count)
 
         tiles = [_to_hwc_list(img_list[i]) for i in range(count)]

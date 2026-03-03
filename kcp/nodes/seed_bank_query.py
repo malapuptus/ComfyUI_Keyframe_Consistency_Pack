@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import json
 import random
 from hashlib import sha256
-from pathlib import Path
 
+from kcp.db.paths import normalize_db_path, with_projectinit_db_path_tip
 from kcp.db.repo import connect
 
 
@@ -29,7 +28,12 @@ class KCP_SeedBankQuery:
     CATEGORY = "KCP"
 
     def run(self, db_path, query_mode, query_text="", limit=12, randomize=False, rng_salt=""):
-        conn = connect(Path(str(db_path).strip()))
+        try:
+            dbp = normalize_db_path(str(db_path))
+        except Exception as e:
+            raise with_projectinit_db_path_tip(str(db_path), e) from e
+
+        conn = connect(dbp)
         try:
             rows = conn.execute(
                 "SELECT seed, checkpoint, tags_csv, prompt_hash, created_at FROM seed_bank_entry ORDER BY created_at DESC, id DESC"

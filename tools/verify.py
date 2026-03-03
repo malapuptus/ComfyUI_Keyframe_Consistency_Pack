@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -2466,7 +2467,7 @@ def smoke_seed_bank_save_oob_no_partial() -> tuple[bool, str]:
 
         with tempfile.TemporaryDirectory() as td:
             db_path, _, _ = KCP_ProjectInit().run(str(Path(td) / "kcp"), "kcp.sqlite", True)
-            out = KCP_SeedBankSave().run(db_path, [10, 20, 30], "0,9", "seed_plus_context", "p", "n", "ckpt", "euler", "normal", 20, 7.0, 512, 512, "a,b", "", "{}")
+            out = KCP_SeedBankSave().run(db_path, [10, 20, 30], "0,9", "a,b", "", "seed_plus_context")
             if out[1] != 0 or out[2] == 0:
                 return False, f"unexpected save/skip counts: saved={out[1]} skipped={out[2]}"
             conn = connect(Path(db_path))
@@ -2489,8 +2490,8 @@ def smoke_seed_bank_save_dedupe_seed_plus_context() -> tuple[bool, str]:
         with tempfile.TemporaryDirectory() as td:
             db_path, _, _ = KCP_ProjectInit().run(str(Path(td) / "kcp"), "kcp.sqlite", True)
             node = KCP_SeedBankSave()
-            a = node.run(db_path, [101, 202], "0", "seed_plus_context", "p", "n", "ckpt", "euler", "normal", 20, 7.0, 512, 512, "tag", "", '{"shot":1}')
-            b = node.run(db_path, [101, 202], "0", "seed_plus_context", "p", "n", "ckpt", "euler", "normal", 20, 7.0, 512, 512, "tag", "", '{"shot":1}')
+            a = node.run(db_path, [101, 202], "0", "tag", "", "seed_plus_context")
+            b = node.run(db_path, [101, 202], "0", "tag", "", "seed_plus_context")
             if a[1] != 1 or b[2] < 1:
                 return False, f"dedupe behavior unexpected a={a[1:3]} b={b[1:3]}"
         return True, "seed bank dedupe seed_plus_context ok"
@@ -2534,7 +2535,7 @@ def smoke_seed_bank_save_transaction_rollback_on_error() -> tuple[bool, str]:
                     return FaultyConn(orig_connect(path))
 
                 mod.connect = _faulty
-                out = mod.KCP_SeedBankSave().run(db_path, [11, 22], "0-1", "seed_plus_context", "p", "n", "ckpt", "euler", "normal", 20, 7.0, 512, 512, "x", "", "{}")
+                out = mod.KCP_SeedBankSave().run(db_path, [11, 22], "0-1", "x", "", "seed_plus_context")
                 if out[1] != 0 or out[2] != 2:
                     return False, f"unexpected rollback counts saved={out[1]} skipped={out[2]}"
 
@@ -2559,9 +2560,9 @@ def smoke_seed_bank_query_tags_any_all_and_randomize() -> tuple[bool, str]:
         with tempfile.TemporaryDirectory() as td:
             db_path, _, _ = KCP_ProjectInit().run(str(Path(td) / "kcp"), "kcp.sqlite", True)
             saver = KCP_SeedBankSave()
-            saver.run(db_path, [1], "0", "seed_only", "p", "n", "ckptA", "euler", "normal", 20, 7.0, 512, 512, "indoor,night", "", "{}")
-            saver.run(db_path, [2], "0", "seed_only", "p", "n", "ckptA", "euler", "normal", 20, 7.0, 512, 512, "indoor,day", "", "{}")
-            saver.run(db_path, [3], "0", "seed_only", "p", "n", "ckptB", "euler", "normal", 20, 7.0, 512, 512, "outdoor,night", "", "{}")
+            saver.run(db_path, [1], "0", "indoor,night", "", "seed_only")
+            saver.run(db_path, [2], "0", "indoor,day", "", "seed_only")
+            saver.run(db_path, [3], "0", "outdoor,night", "", "seed_only")
 
             q = KCP_SeedBankQuery()
             any_seeds, _, _ = q.run(db_path, "by_tags_any", "indoor,night", 10, False, "")
@@ -2593,6 +2594,58 @@ def smoke_examples_seedfinder_workflow_exists() -> tuple[bool, str]:
 
 
 
+
+
+def smoke_seed_bank_relative_db_path_roundtrip() -> tuple[bool, str]:
+    try:
+        from kcp.nodes.project_init import KCP_ProjectInit
+        from kcp.nodes.seed_bank_save import KCP_SeedBankSave
+        from kcp.nodes.seed_bank_query import KCP_SeedBankQuery
+
+        with tempfile.TemporaryDirectory() as td:
+            cwd = Path.cwd()
+            os.chdir(td)
+            try:
+                KCP_ProjectInit().run("output/kcp", "kcp.sqlite", True)
+                save_out = KCP_SeedBankSave().run("output/kcp/db/kcp.sqlite", [42, 43, 44, 45, 46], "4", "winner", "", "seed_only")
+                if save_out[1] != 1:
+                    return False, f"save failed on relative db_path: {save_out}"
+                seeds, _, _ = KCP_SeedBankQuery().run("output/kcp/db/kcp.sqlite", "by_tags_any", "winner", 10, False, "")
+                if 46 not in seeds:
+                    return False, f"query failed on relative db_path: {seeds}"
+            finally:
+                os.chdir(cwd)
+        return True, "seed bank relative db_path roundtrip ok"
+    except Exception as e:
+        return False, str(e)
+
+
+def smoke_seed_bank_save_ui_minimal_and_index_label() -> tuple[bool, str]:
+    try:
+        from kcp.nodes.seed_bank_save import KCP_SeedBankSave
+
+        req = KCP_SeedBankSave.INPUT_TYPES().get("required", {})
+        required_keys = {"db_path", "seeds", "picked_indexes_0based", "tags_csv", "note", "dedupe_mode"}
+        if set(req.keys()) != required_keys:
+            return False, f"unexpected save UI keys: {sorted(req.keys())}"
+        return True, "seed bank save UI minimal + explicit 0-based field ok"
+    except Exception as e:
+        return False, str(e)
+
+
+def smoke_seed_bank_save_oob_message_has_valid_range() -> tuple[bool, str]:
+    try:
+        from kcp.nodes.seed_bank_save import KCP_SeedBankSave
+
+        out = KCP_SeedBankSave().run("output/kcp/db/kcp.sqlite", [1, 2, 3, 4, 5], "5", "winner", "", "seed_only")
+        payload = json.loads(out[3])
+        if payload.get("code") != "kcp_seedbank_index_oob":
+            return False, f"unexpected code: {payload}"
+        if payload.get("valid_indexes") != "0..4":
+            return False, f"missing/invalid valid range: {payload}"
+        return True, "seed bank oob message includes valid range"
+    except Exception as e:
+        return False, str(e)
 def smoke_examples_winner_loop_least_typing_exists() -> tuple[bool, str]:
     try:
         path = Path("examples/workflows/KCP_Winner_Loop__Least_Typing.json")
@@ -2733,6 +2786,9 @@ def main() -> int:
             ("smoke_seed_bank_save_dedupe_seed_plus_context", smoke_seed_bank_save_dedupe_seed_plus_context),
             ("smoke_seed_bank_save_transaction_rollback_on_error", smoke_seed_bank_save_transaction_rollback_on_error),
             ("smoke_seed_bank_query_tags_any_all_and_randomize", smoke_seed_bank_query_tags_any_all_and_randomize),
+            ("smoke_seed_bank_relative_db_path_roundtrip", smoke_seed_bank_relative_db_path_roundtrip),
+            ("smoke_seed_bank_save_ui_minimal_and_index_label", smoke_seed_bank_save_ui_minimal_and_index_label),
+            ("smoke_seed_bank_save_oob_message_has_valid_range", smoke_seed_bank_save_oob_message_has_valid_range),
             ("smoke_examples_seedfinder_workflow_exists", smoke_examples_seedfinder_workflow_exists),
             ("smoke_examples_winner_loop_least_typing_exists", smoke_examples_winner_loop_least_typing_exists),
             ("smoke_readme_mentions_seed_list_to_ksampler_seed", smoke_readme_mentions_seed_list_to_ksampler_seed),
