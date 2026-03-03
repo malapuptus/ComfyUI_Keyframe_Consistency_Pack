@@ -1,0 +1,25 @@
+{
+  "name": "KCP Start Here — Forge Full Stack",
+  "notes": [
+    "CharacterForge + EnvironmentForge + CameraForge + LightingForge + ActionForge + StyleForge (+ optional PoseForge).",
+    "Save each as assets, then StackSave, then PromptCompose, then VariantPack -> Render.",
+    "Forge nodes are positive-only; keep negatives in PromptCompose.negative_base."
+  ],
+  "nodes": [
+    "KCP_ProjectInit",
+    "KCP_CharacterForge",
+    "KCP_EnvironmentForge",
+    "KCP_CameraForge",
+    "KCP_LightingForge",
+    "KCP_ActionForge",
+    "KCP_StyleForge",
+    "KCP_PoseForge",
+    "KCP_AssetSave",
+    "KCP_StackSave",
+    "KCP_PromptCompose",
+    "KCP_VariantPack",
+    "KCP_VariantUnroll",
+    "KSampler",
+    "VAE Decode"
+  ]
+}

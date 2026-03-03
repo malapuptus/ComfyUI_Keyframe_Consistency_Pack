@@ -1,0 +1,55 @@
+{
+  "character": {
+    "archetype": ["arcane scholar", "artifact hunter", "battle medic", "bounty hunter", "corporate executive", "cosmic navigator", "cryptid researcher", "cyberpunk hacker", "desert ranger", "field journalist", "forest druid", "heroic guardian", "independent mechanic", "interstellar diplomat", "mercenary scout", "mystery detective", "occult investigator", "pirate captain", "punk guitarist", "rebel pilot", "repair technician", "space pilot", "street courier", "temple guardian", "time traveler", "village healer", "wandering monk", "wilderness guide"],
+    "age_band": ["child", "young adult", "adult", "middle-aged", "elderly"],
+    "skin_tone": ["alabaster", "deep", "deep brown", "ebony", "fair", "light", "light tan", "medium", "olive", "tan"],
+    "hair_color": ["auburn", "black", "blonde", "blue", "brown", "copper", "gray", "green", "pink", "platinum blonde", "purple", "red", "silver", "white"],
+    "hair_style": ["afro", "bald", "braided", "curly bob", "curly long", "dreadlocks", "long straight", "long wavy", "messy bun", "pixie cut", "short tidy", "side shave", "top knot", "undercut", "wavy shoulder-length"],
+    "eye_color": ["amber", "blue", "brown", "gray", "green", "hazel", "violet"],
+    "wardrobe": ["armored coat", "business casual", "casual hoodie", "casual jacket", "denim jacket", "fantasy traveler gear", "formal dress", "lab coat", "leather jacket", "long trench coat", "military uniform", "overalls", "tailored suit", "utility jumpsuit", "winter parka"],
+    "accessory": ["backpack", "camera strap", "earrings", "fingerless gloves", "headphones", "leather satchel", "scarf", "simple pendant", "sunglasses", "utility belt", "wrist device", "wristwatch"],
+    "body_type": ["athletic", "average", "broad", "curvy", "lean", "muscular", "petite", "slim", "stocky", "tall"],
+    "style_preset": ["(none)", "anime clean lines", "cel shaded", "cinematic realism", "comic inked", "concept art", "digital painting", "film noir", "painterly fantasy", "photoreal", "retro pixel art", "soft watercolor", "stylized illustration"],
+    "quality_level": ["minimal", "normal", "high"]
+  },
+  "environment": {
+    "scene_type": ["interior", "exterior"],
+    "location": ["abandoned amusement park", "abandoned library", "ancient temple courtyard", "art deco hotel lobby", "busy train station", "cozy cabin interior", "desert highway", "forest clearing", "greenhouse conservatory", "industrial warehouse", "mountain lookout", "museum gallery", "neon alley", "old town street", "quiet coffee shop", "rainy city rooftop", "riverfront boardwalk", "seaside pier", "small apartment kitchen", "snowy mountain pass", "space station corridor", "stone castle hall", "underground subway tunnel", "victorian parlor", "winter pine forest"],
+    "era": ["ancient", "far future", "medieval fantasy", "modern day", "near future", "post-apocalyptic", "renaissance", "retro 80s", "victorian"],
+    "time_of_day": ["blue hour", "dawn", "golden hour", "midday", "night", "overcast daylight", "sunset"],
+    "weather": ["clear", "cloudy", "foggy", "light rain", "light snow", "overcast", "stormy", "windy"],
+    "mood": ["calm", "cozy", "dramatic", "eerie", "hopeful", "mysterious", "ominous", "serene", "tense", "whimsical"],
+    "style_preset": ["(none)", "anime clean lines", "cel shaded", "cinematic realism", "comic inked", "concept art", "digital painting", "film noir", "painterly fantasy", "photoreal", "retro pixel art", "soft watercolor", "stylized illustration"],
+    "quality_level": ["minimal", "normal", "high"]
+  },
+  "camera": {
+    "shot_type": ["close-up", "cowboy shot", "establishing shot", "extreme close-up", "extreme wide shot", "full shot", "insert shot", "medium close-up", "medium shot", "over-the-shoulder", "pov shot", "two-shot", "wide shot"],
+    "angle": ["bird's-eye view", "dutch angle", "eye level", "high angle", "low angle", "profile angle", "three-quarter angle", "worm's-eye view"],
+    "lens": ["14mm ultra wide", "24mm wide", "35mm", "50mm", "85mm portrait", "100mm telephoto", "135mm long lens"],
+    "movement": ["crane move", "dolly in", "dolly out", "handheld", "orbit", "pan left", "pan right", "static", "tilt down", "tilt up", "tracking shot"],
+    "focus": ["deep focus", "rack focus", "shallow depth of field"]
+  },
+  "lighting": {
+    "setup": ["ambient soft lighting", "backlit rim light", "cinematic three-point lighting", "dramatic chiaroscuro", "golden hour sunlight", "motivated practical lighting", "neon practicals", "overcast diffuse light", "top light", "window light"],
+    "direction": ["back key", "front key", "overhead key", "side key"],
+    "quality": ["hard light", "mixed light", "soft light"],
+    "color_temp": ["cool", "mixed", "neutral", "warm"],
+    "practicals": ["candlelight", "fluorescent", "moonlight", "neon", "sunlight", "tungsten"]
+  },
+  "action": {
+    "action_main": ["climbing stairs", "cooking", "drawing", "opening a door", "reading", "repairing equipment", "running", "talking", "typing", "walking", "writing"],
+    "action_detail": ["adjusting their jacket", "checking a wrist device", "gesturing with one hand", "holding a mug", "looking over their shoulder", "pointing at something", "turning toward the camera"],
+    "emotion_tone": ["alert", "calm", "curious", "determined", "joyful", "pensive", "tense"]
+  },
+  "pose": {
+    "body_pose": ["arms crossed", "crouching", "hands on hips", "hands in pockets", "kneeling", "leaning on a wall", "sitting relaxed", "standing relaxed", "standing tall", "walking pose"],
+    "hand_pose": ["holding a book", "holding a mug", "holding a phone", "open palms", "pointing", "resting hands at sides"],
+    "orientation": ["back view", "front-facing", "profile", "three-quarter view"]
+  },
+  "style": {
+    "medium": ["3d render", "comic illustration", "digital painting", "ink drawing", "oil painting", "pencil sketch", "pixel art", "watercolor"],
+    "aesthetic": ["cinematic", "dark fantasy", "film noir", "minimal", "photoreal", "retro pulp", "surreal", "whimsical"],
+    "rendering": ["cel shading", "clean linework", "grainy film look", "high detail", "painterly brushwork", "soft gradients", "vector-clean"],
+    "palette": ["cool tones", "monochrome", "muted earth tones", "pastel", "vibrant neon", "warm tones"]
+  }
+}

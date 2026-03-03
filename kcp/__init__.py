@@ -13,6 +13,17 @@ from kcp.nodes.keyframe_set_item_save_batch import KCP_KeyframeSetItemSaveBatch
 from kcp.nodes.project_init import KCP_ProjectInit
 from kcp.nodes.project_status import KCP_ProjectStatus
 from kcp.nodes.prompt_compose import KCP_PromptCompose
+from kcp.nodes.character_forge import KCP_CharacterForge
+from kcp.nodes.environment_forge import KCP_EnvironmentForge
+from kcp.nodes.style_forge import KCP_StyleForge
+from kcp.nodes.pose_forge import KCP_PoseForge
+from kcp.nodes.action_forge import KCP_ActionForge
+from kcp.nodes.lighting_forge import KCP_LightingForge
+from kcp.nodes.camera_forge import KCP_CameraForge
+from kcp.nodes.seed_finder_generate import KCP_SeedFinderGenerate
+from kcp.nodes.seed_finder_review_grid import KCP_SeedFinderReviewGrid
+from kcp.nodes.seed_bank_save import KCP_SeedBankSave
+from kcp.nodes.seed_bank_query import KCP_SeedBankQuery
 from kcp.nodes.stack_nodes import KCP_StackPick, KCP_StackSave
 from kcp.nodes.variant_pack import KCP_VariantPack
 from kcp.nodes.variant_pick import KCP_VariantPick
@@ -25,6 +36,17 @@ NODE_CLASS_MAPPINGS = {
     "KCP_StackSave": KCP_StackSave,
     "KCP_StackPick": KCP_StackPick,
     "KCP_PromptCompose": KCP_PromptCompose,
+    "KCP_CharacterForge": KCP_CharacterForge,
+    "KCP_EnvironmentForge": KCP_EnvironmentForge,
+    "KCP_CameraForge": KCP_CameraForge,
+    "KCP_LightingForge": KCP_LightingForge,
+    "KCP_ActionForge": KCP_ActionForge,
+    "KCP_PoseForge": KCP_PoseForge,
+    "KCP_StyleForge": KCP_StyleForge,
+    "KCP_SeedFinderGenerate": KCP_SeedFinderGenerate,
+    "KCP_SeedFinderReviewGrid": KCP_SeedFinderReviewGrid,
+    "KCP_SeedBankSave": KCP_SeedBankSave,
+    "KCP_SeedBankQuery": KCP_SeedBankQuery,
     "KCP_VariantPack": KCP_VariantPack,
     "KCP_VariantPick": KCP_VariantPick,
     "KCP_VariantUnroll": KCP_VariantUnroll,

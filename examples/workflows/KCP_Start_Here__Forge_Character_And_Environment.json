@@ -1,0 +1,22 @@
+{
+  "name": "KCP Start Here — Forge Character and Environment",
+  "notes": [
+    "CharacterForge/EnvironmentForge are positive-only now (no negative output).",
+    "Wire forge positive_fragment to AssetSave.positive_fragment and leave AssetSave.negative_fragment blank/default.",
+    "Use PromptCompose.negative_base for global negatives."
+  ],
+  "nodes": [
+    "KCP_ProjectInit",
+    "KCP_CharacterForge",
+    "KCP_EnvironmentForge",
+    "KCP_AssetSave",
+    "KCP_PromptCompose",
+    "KCP_VariantPack",
+    "KCP_VariantUnroll",
+    "KCP_KeyframeSetSave",
+    "KCP_KeyframeSetItemSaveBatch",
+    "KSampler",
+    "VAE Decode",
+    "PreviewImage"
+  ]
+}
